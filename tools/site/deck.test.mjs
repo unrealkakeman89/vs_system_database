@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { abilityCounts, checkDeck, costCounts, drawChance, joinsTeams, plain, readList, teamCounts, title, turnChances, TYPES } from "../../docs/deck.js";
+import { abilityCounts, checkDeck, costCounts, drawChance, fileName, joinsTeams, nameFromFile, plain, readList, teamCounts, title, turnChances, TYPES } from "../../docs/deck.js";
 
 const { cards, moved } = JSON.parse(readFileSync(new URL("../../docs/cards.json", import.meta.url), "utf8"));
 const byCode = new Map(cards.map(c => [c["Card Code"], c]));
@@ -40,6 +40,16 @@ test("lines it cannot use are reported, not guessed", () => {
   assert.deepEqual(problems.map(p => p.line), ["4 Batman", "2 MEV001", "nonsense", "0 DBM011", "9999 DBM011"]);
   assert.match(problems[0].why, /add the version/);
   assert.match(problems[1].why, /MEV001 is not on this site/);
+});
+
+test("the deck's name and its file", () => {
+  for (const [name, file] of [["Gotham Knights", "Gotham Knights.txt"], ["X-Men: Go!", "X-Men Go!.txt"], ["Batman/Superman", "Batman Superman.txt"],
+    ["  Who?  ", "Who.txt"], ["Avengers.txt", "Avengers.txt"], ["..\\..\\deck", "deck.txt"], ["Señor 蝙蝠", "Señor 蝙蝠.txt"],
+    ["", "vs-system-deck.txt"], [" ?? ", "vs-system-deck.txt"]])
+    assert.equal(fileName(name), file);
+  for (const [file, name] of [["Gotham Knights.txt", "Gotham Knights"], ["Gotham Knights (2).txt", "Gotham Knights"], ["Who.TXT", "Who"],
+    ["vs-system-deck.txt", ""], ["vs-system-deck (1).txt", ""]])
+    assert.equal(nameFromFile(file), name);
 });
 
 test("deck checks", () => {

@@ -23,6 +23,18 @@ Add `--data` to the second command to update the text without the pictures.
 
 The "Original scans" setting loads the archive's scans from GitHub at commit 097e2b93147ed3ea8f621a99c58b588007c4349e. DCR108v2 has no picture, because no copy of its art was available.
 
+## Banned cards and changed text
+
+Cards on the banned list and cards whose text changed after printing are flagged, not removed. Pictures and proxies keep the printed text; a flagged card's details show both texts.
+
+`tools/site/text_changes.json` holds the current wordings, taken from the documents in `Documents/Original`. Its `from` says where each one comes from:
+
+- `errata`: `VS System ERRATA.txt`, and the cards that trigger when "attacked", which the comprehensive rules say all received errata. The wording is from the Official Card Reference of December 22, 2008.
+- `reference`: not announced as errata, but the Official Card Reference words the card so that it plays differently.
+- `players`: added to the errata list after Upper Deck stopped making the game.
+
+Changes that don't affect play are not flagged: the reference's newer house style, "free" for "pay 0 endurance", and "Non-Unique" printed as a version.
+
 ## Decks
 
 The deck is kept in the browser. A list can be downloaded, loaded again, or opened with `Print Cards.cmd` in the repository root to make a printable PDF. The checks follow the comprehensive rules: at least 60 cards, no more than four with the same name and version (except Army cards), and no cards marked banned.

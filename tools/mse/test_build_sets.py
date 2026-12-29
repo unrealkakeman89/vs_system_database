@@ -77,7 +77,7 @@ class WholeDatabase(unittest.TestCase):
         cls.cards = b.load_cards()
 
     def test_excluded_sets_and_planets_are_gone(self):
-        self.assertEqual(len(self.cards), 3718)
+        self.assertEqual(len(self.cards), 3059)
         self.assertFalse(b.EXCLUDED_SETS & {c["Set Code"] for c in self.cards})
         self.assertNotIn("Planet", {c["Type"] for c in self.cards})
 

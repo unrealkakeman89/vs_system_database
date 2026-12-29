@@ -35,8 +35,9 @@ OVERLAYS = Path(__file__).with_name("overlays")
 DEFAULT_OUT = ROOT / "build" / "mse"
 
 # Never imported: DC Legends, DC Exclusives, The Coming of Galactus,
-# Marvel Legends, Marvel Exclusives, Age of Apocalypse.
-EXCLUDED_SETS = {"DCL", "DCX", "MCG", "MVL", "MEX", "MAA"}
+# Marvel Legends, Marvel Exclusives, Age of Apocalypse, Marvel Evolution,
+# Marvel Universe, Marvel Ultimates, Marvel Equipment.
+EXCLUDED_SETS = {"DCL", "DCX", "MCG", "MVL", "MEX", "MAA", "MEV", "MUN", "MUL", "MEQ"}
 
 # DC changed its logo during the game's life; these sets printed the old one.
 DC_OLD_LOGO_SETS = {"DBM", "DOR", "DSM", "DGL"}

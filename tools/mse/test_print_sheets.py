@@ -117,6 +117,17 @@ class PageTest(unittest.TestCase):
         self.assertAlmostEqual(bottom, ps.PAGE[1] - top)
         self.assertGreater(min(left, bottom) / ps.MM, 7)
 
+    def test_white_lines_run_between_the_cards(self):
+        margin, between = ps.guides().split("0.75 w 1 G\n")
+        self.assertEqual((margin.count(" l S"), between.count(" l S")), (16, 4))
+        spots = ps.spots()
+        left, bottom = spots[6]
+        right, top = spots[2][0] + ps.CARD[0], spots[2][1] + ps.CARD[1]
+        lines = {tuple(map(float, re.findall(r"[\d.]+", line))) for line in between.splitlines()}
+        wanted = [(spots[n][0], bottom, spots[n][0], top) for n in (1, 2)]
+        wanted += [(left, spots[n][1], right, spots[n][1]) for n in (0, 3)]
+        self.assertEqual(lines, {tuple(round(v, 3) for v in line) for line in wanted})
+
     def test_pdf(self):
         with tempfile.TemporaryDirectory() as folder:
             folder = Path(folder)

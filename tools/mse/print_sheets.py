@@ -150,7 +150,12 @@ def spots():
 
 
 def guides():
-    """Short lines in the margins that show where to cut."""
+    """Short lines in the margins, and white lines between the cards, that show where to cut.
+
+    The cards touch black on black, and a strip cut from the middle of the sheet has
+    no margin left, so without the white lines there is nothing to follow there.
+    Thinner or gray ones can drown in the black ink.
+    """
     left, bottom = spots()[-COLUMNS]
     right, top = left + COLUMNS * CARD[0], bottom + ROWS * CARD[1]
     near, far = 0.7 * MM, 4 * MM
@@ -161,7 +166,10 @@ def guides():
     for row in range(ROWS + 1):
         y = bottom + row * CARD[1]
         lines += [(left - near, y, left - far, y), (right + near, y, right + far, y)]
-    return "0.4 w 0 G\n" + "".join("%.3f %.3f m %.3f %.3f l S\n" % line for line in lines)
+    between = [(left + n * CARD[0], bottom, left + n * CARD[0], top) for n in range(1, COLUMNS)]
+    between += [(left, bottom + n * CARD[1], right, bottom + n * CARD[1]) for n in range(1, ROWS)]
+    draw = lambda lines: "".join("%.3f %.3f m %.3f %.3f l S\n" % line for line in lines)
+    return "0.4 w 0 G\n" + draw(lines) + "0.75 w 1 G\n" + draw(between)
 
 
 def write_pdf(pictures, order, path):

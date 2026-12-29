@@ -75,6 +75,21 @@ export function readList(text, cards, moved = {}) {
   return { deck, problems };
 }
 
+const NO_NAME = "vs-system-deck";
+
+/** The file for a deck with this name, without the characters Windows and phones don't allow. */
+export function fileName(name) {
+  const safe = String(name).replace(/[<>:"/\\|?*\p{Cc}]/gu, " ").replace(/\s+/g, " ")
+    .replace(/\.txt\s*$/i, "").replace(/^[. ]+|[. ]+$/g, "");
+  return (safe || NO_NAME) + ".txt";
+}
+
+/** The deck name in a file's name; browsers add " (1)" when they save the same name again. */
+export function nameFromFile(file) {
+  const name = file.replace(/\.txt$/i, "").replace(/\s*\(\d+\)$/, "").trim();
+  return name === NO_NAME ? "" : name;
+}
+
 /** Warnings for a deck given as [{card, qty}]; empty when it follows the rules. */
 export function checkDeck(entries) {
   const total = entries.reduce((sum, e) => sum + e.qty, 0), warnings = [];

@@ -96,13 +96,80 @@ export function checkDeck(entries) {
   return warnings;
 }
 
-/** [{label, characters, others}] for cost 0 to 7, 8 and up, and cards without a cost. */
+/** The card types, with the names the chart shows. */
+export const TYPES = { "Character": "Characters", "Plot Twist": "Plot twists", "Location": "Locations", "Equipment": "Equipment" };
+
+/** [{label, total, types: {type: cards}}] for cost 0 to 7, 8 and up, and cards without a cost. */
 export function costCounts(entries) {
-  const columns = [0, 1, 2, 3, 4, 5, 6, 7, "8+", "None"].map(label => ({ label: String(label), characters: 0, others: 0 }));
+  const columns = [0, 1, 2, 3, 4, 5, 6, 7, "8+", "None"].map(label =>
+    ({ label: String(label), total: 0, types: Object.fromEntries(Object.keys(TYPES).map(type => [type, 0])) }));
   for (const { card, qty } of entries) {
     const cost = /^\d+$/.test(card.Cost ?? "") ? Number(card.Cost) : null;
     const column = columns[cost === null ? 9 : Math.min(cost, 8)];
-    column[card.Type === "Character" ? "characters" : "others"] += qty;
+    column.types[card.Type] += qty;
+    column.total += qty;
   }
-  return columns.filter(c => c.label !== "None" || c.characters + c.others);
+  return columns.filter(c => c.label !== "None" || c.total);
+}
+
+const HAND = 4, DRAWS = 2;
+
+// The chance that none of `copies` cards are among `seen` cards from the top of `size`.
+function missAll(copies, seen, size) {
+  let chance = 1;
+  for (let n = 0; n < seen; n++) chance *= Math.max(0, size - copies - n) / (size - n);
+  return chance;
+}
+
+/**
+ * The chance of having drawn one of `copies` cards by a turn: four cards to start, two each
+ * turn. With `mulligan`, a first hand without one goes to the bottom of the deck for a new one.
+ */
+export function drawChance(copies, turn, size, mulligan = false) {
+  size = Math.max(size, MIN_CARDS);   // a deck being built counts as 60 cards, the rest something else
+  const seen = Math.min(HAND + DRAWS * turn, size);
+  if (!mulligan) return 1 - missAll(copies, seen, size);
+  return 1 - missAll(copies, HAND, size) * missAll(copies, Math.min(seen, size - HAND), size - HAND);
+}
+
+/** [{cost, copies, plain, mulligan}]: characters of each cost, and the chance of one on that turn. */
+export function turnChances(entries) {
+  const size = entries.reduce((sum, e) => sum + e.qty, 0), copies = new Map([1, 2, 3, 4, 5, 6, 7].map(cost => [cost, 0]));
+  for (const { card, qty } of entries) {
+    const cost = Number(card.Cost);
+    if (card.Type === "Character" && card.Cost && cost > 0) copies.set(cost, (copies.get(cost) || 0) + qty);
+  }
+  return [...copies].sort((a, b) => a[0] - b[0]).map(([cost, n]) =>
+    ({ cost, copies: n, plain: drawChance(n, cost, size), mulligan: drawChance(n, cost, size, true) }));
+}
+
+/** Cards that give teams each other's affiliation. Early sets print no "Team-Up" version. */
+export const joinsTeams = card =>
+  /team-up/i.test(card.Version ?? "") || /\bcrossover\b|\bboth (?:team )?affiliations\b|\bhave both of\b/i.test(card["Card Text"] ?? "");
+
+/** {teams: [[team, characters]], noTeam, teamUps}; a character on two teams counts for both. */
+export function teamCounts(entries) {
+  const teams = new Map();
+  let noTeam = 0, teamUps = 0;
+  for (const { card, qty } of entries) {
+    if (joinsTeams(card)) teamUps += qty;
+    if (card.Type !== "Character") continue;
+    if (!card.Team) noTeam += qty;
+    else for (const team of card.Team.split(" / ")) teams.set(team, (teams.get(team) || 0) + qty);
+  }
+  return { teams: [...teams].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), noTeam, teamUps };
+}
+
+/** How many characters have flight, range and concealed (optional ones included). */
+export function abilityCounts(entries) {
+  const counts = { characters: 0, flight: 0, range: 0, concealed: 0, optional: 0 };
+  for (const { card, qty } of entries) {
+    if (card.Type !== "Character") continue;
+    counts.characters += qty;
+    if (card.Flight === "Yes") counts.flight += qty;
+    if (card.Range === "Yes") counts.range += qty;
+    if (card.Concealed === "Yes" || card.Concealed === "Optional") counts.concealed += qty;
+    if (card.Concealed === "Optional") counts.optional += qty;
+  }
+  return counts;
 }

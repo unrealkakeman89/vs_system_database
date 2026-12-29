@@ -27,6 +27,10 @@ The "Original scans" setting loads the archive's scans from GitHub at commit 097
 
 The deck is kept in the browser. A list can be downloaded, loaded again, or opened with `Print Cards.cmd` in the repository root to make a printable PDF. The checks follow the comprehensive rules: at least 60 cards, no more than four with the same name and version (except Army cards), and no cards marked banned.
 
+"Deck stats" shows the chance of drawing a character of each cost by that turn (four cards to start, two each turn, with and without the mulligan), the characters on each team, and how many have flight, range and concealed.
+
+After changing `deck.js`, raise the number in `./deck.js?v=2` in `index.html`, so browsers don't pair a new page with an old copy.
+
 ## Test
 
 ```

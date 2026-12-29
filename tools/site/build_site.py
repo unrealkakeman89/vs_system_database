@@ -25,6 +25,8 @@ DOCS = ROOT / "docs"
 SCANS = "Database/card_images/"
 
 RARITY = {"C": "Common", "U": "Uncommon", "R": "Rare"}
+# Rules text that was officially changed after printing; the README lists the sources.
+TEXT_CHANGES = json.loads((Path(__file__).parent / "text_changes.json").read_text(encoding="utf-8"))
 YES_NO = {"Y": "Yes", "N": "No", "O": "Optional"}
 NO_PICTURE = {"DCR108v2"}   # nobody has a copy of this printing's art
 WRONG_SCANS = {"DCR181"}    # the archive's scan of Mordru shows Blue Beetle
@@ -84,6 +86,7 @@ def site_card(card, scans):
     hidden = build_sets.concealment(card)
     if hidden == "N" and not card["Concealed"]:
         hidden = ""
+    change = TEXT_CHANGES.get(card["Card Code"], {})
     made = {
         "Card Code": card["Card Code"],
         "Set Code": card["Set Code"],
@@ -93,6 +96,8 @@ def site_card(card, scans):
         "Type": card["Type"],
         "Team": "" if card["Team"] == "Unaffiliated" else re.sub(r"\s*/\s*", " / ", card["Team"]),
         "Card Text": rules_text(card),
+        "Current Text": change.get("text", ""),
+        "Changed By": change.get("from", ""),
         "Flavor Text": flavor_text(card),
         "Cost": card["Cost"], "ATK": card["ATK"], "DEF": card["DEF"],
         "Flight": YES_NO.get(card["Flight"], ""),

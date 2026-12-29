@@ -34,6 +34,26 @@ class SiteData(unittest.TestCase):
         self.assertEqual(sum("Flavor Text" in c for c in self.cards), 2070)
         self.assertNotIn("Unaffiliated", {c.get("Team") for c in self.cards})
 
+    def test_banned_cards_match_the_list(self):
+        listed = (s.ROOT / "Documents/Original/VS System Banned.txt").read_text(encoding="utf-8")
+        names = {s.plain(n) for n in re.findall(r'^\s*"(.+?)"', listed, re.M)}
+        banned = [c for c in self.cards if c["Banned"] == "Yes"]
+        titles = {s.plain(c["Name"] + c.get("Version", "").replace("Team-Up", "")) for c in banned}
+        self.assertEqual((len(banned), len(titles)), (12, 12))
+        self.assertEqual(names - titles, {s.plain("Blink, Earth-295 Clarice Ferguson")})   # Marvel Evolution
+
+    def test_changed_text(self):
+        listed = (s.ROOT / "Documents/Original/VS System ERRATA.txt").read_text(encoding="utf-8")
+        codes = {c.replace("-", "") for c in re.findall(r"\b([A-Z]{3}-\d{3})[CUR]\b", listed)}
+        changed = {c["Card Code"]: c for c in self.cards if "Current Text" in c}
+        self.assertEqual(changed.keys(), s.TEXT_CHANGES.keys())
+        self.assertLessEqual(codes & self.by_code.keys(), changed.keys())
+        for code, card in self.by_code.items():
+            self.assertEqual("Changed By" in card, code in changed, code)
+            self.assertNotEqual(card.get("Current Text"), card.get("Card Text", ""), code)
+            if re.search(r"\bwhen(ever)?\b.*\bis attacked\b", card.get("Card Text", ""), re.I):
+                self.assertIn(code, changed)
+
     def test_no_markup_is_left(self):
         for card in self.cards:
             text = " ".join(card.values())

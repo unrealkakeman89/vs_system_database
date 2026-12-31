@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { abilityCounts, checkDeck, costCounts, drawChance, fileName, joinsTeams, nameFromFile, plain, readList, teamCounts, title, turnChances, TYPES } from "../../docs/deck.js";
+import { abilityCounts, checkDeck, costCounts, drawChance, fileName, joinsTeams, nameFromFile, plain, readList, teamCounts, teamFinder, title, turnChances, TYPES } from "../../docs/deck.js";
 
 const { cards, moved } = JSON.parse(readFileSync(new URL("../../docs/cards.json", import.meta.url), "utf8"));
 const byCode = new Map(cards.map(c => [c["Card Code"], c]));
@@ -109,6 +109,18 @@ test("a character for each turn", () => {
   const rows = turnChances(entries({ DGL040: 4, DWF021: 1, DWF195: 3 }));   // cost 3, no cost, a plot twist
   assert.deepEqual(rows.map(r => [r.cost, r.copies]), [[1, 0], [2, 0], [3, 4], [4, 0], [5, 0], [6, 0], [7, 0]]);
   assert.equal(Math.round(rows[2].plain * 100), 53);
+});
+
+test("the teams a card is for", () => {
+  const teams = teamFinder(cards), of = code => teams(byCode.get(code)).sort();
+  for (const [code, ...expected] of [
+    ["DWF053", "Arkham Inmates", "Gotham Knights"],      // a character: its own teams
+    ["DGL143", "Team Superman"], ["MAV183", "Kang Council"],
+    ["MOR071", "Fantastic Four"], ["MSM116", "Fantastic Four"], ["DWF054", "Gotham Knights"], ["MAV035", "Avengers"],
+    ["DWF199", "Gotham Knights", "Team Superman"], ["MTU071", "Marvel Defenders", "Marvel Knights"], ["MOR127", "Doom"],
+    ["DCR195", "Rann"], ["MHG210", "Negative Zone"], ["DCR031", "JSA"],
+    ["MOR158"], ["DJL181"], ["MAV191"], ["MXM111"],      // only their own name, or no team
+  ]) assert.deepEqual(of(code), expected, code);
 });
 
 test("cards that join teams", () => {

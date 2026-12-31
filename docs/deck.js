@@ -158,6 +158,31 @@ export function turnChances(entries) {
     ({ cost, copies: n, plain: drawChance(n, cost, size), mulligan: drawChance(n, cost, size, true) }));
 }
 
+/**
+ * Returns card => the teams it is for. A character is for the teams it is on. Other cards are for
+ * the teams their text names, and for the teams of a character it names ("Equip only to Batman"):
+ * those that at least half of that character's cards are on.
+ */
+export function teamFinder(cards) {
+  const characters = cards.filter(c => c.Type === "Character"), onTeams = c => c.Team ? c.Team.split(" / ") : [];
+  const named = new Map();
+  for (const card of characters) for (const name of card.Name.split(" ♦ ")) named.set(name, [...(named.get(name) || []), card]);
+  const teams = new Map([...named].map(([name, own]) =>
+    [name, [...new Set(own.flatMap(onTeams))].filter(team => own.filter(c => onTeams(c).includes(team)).length * 2 >= own.length)]));
+  for (const team of characters.flatMap(onTeams)) teams.set(team, [team]);
+
+  const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const longestFirst = [...teams.keys()].sort((a, b) => b.length - a.length).map(escape).join("|");
+  const names = new RegExp(`(?<![\\w-])(?:${longestFirst})(?![\\w-])`, "g");
+  return card => {
+    if (card.Type === "Character") return onTeams(card);
+    // A card's own name says nothing, unless it is also the team: "Rann" gives "the Rann affiliation".
+    const itself = new RegExp(escape(card.Name) + "(?! (?:team |character|affiliation))", "g");
+    const text = `${card["Card Text"] ?? ""}\n${card["Current Text"] ?? ""}`.replace(itself, "");
+    return [...new Set((text.match(names) || []).flatMap(name => teams.get(name)))];
+  };
+}
+
 /** Cards that give teams each other's affiliation. Early sets print no "Team-Up" version. */
 export const joinsTeams = card =>
   /team-up/i.test(card.Version ?? "") || /\bcrossover\b|\bboth (?:team )?affiliations\b|\bhave both of\b/i.test(card["Card Text"] ?? "");

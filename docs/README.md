@@ -23,6 +23,16 @@ Add `--data` to the second command to update the text without the pictures.
 
 The "Original scans" setting loads the archive's scans from GitHub at commit 097e2b93147ed3ea8f621a99c58b588007c4349e. DCR108v2 has no picture, because no copy of its art was available.
 
+## Search
+
+Several types, costs and teams can be picked; a card has to match one of each. Choosing a team finds its characters and the plot twists, locations and equipment that are for it: cards whose text names the team, or names a character who is mostly on that team ("Equip only to Batman"). "No team affiliation" finds unaffiliated characters and cards that name no team. The rule is `teamFinder` in `deck.js`; it is worked out from `cards.json` when the page loads.
+
+The search is kept for the tab (`sessionStorage`), so it survives a refresh but a new visit starts clean.
+
+## Themes
+
+Each theme is one `[data-theme=…]` line of colors at the top of `index.html`, plus an option in the Theme list. Doom is the default and sits in `:root`. `pick` is the color of filters in use, so it has to differ from the rest of its theme. Card type colors are the same in every theme.
+
 ## Banned cards and changed text
 
 Cards on the banned list and cards whose text changed after printing are flagged, not removed. Pictures and proxies keep the printed text; a flagged card's details show both texts.
@@ -43,7 +53,7 @@ Opening a `.txt` file names the deck after the file. A pasted list has no name, 
 
 "Deck stats" shows the chance of drawing a character of each cost by that turn (four cards to start, two each turn, with and without the mulligan), the characters on each team, and how many have flight, range and concealed.
 
-After changing `deck.js`, raise the number in `./deck.js?v=3` in `index.html`, so browsers don't pair a new page with an old copy.
+After changing `deck.js`, raise the number in `./deck.js?v=4` in `index.html`, so browsers don't pair a new page with an old copy.
 
 ## Test
 
